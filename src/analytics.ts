@@ -137,8 +137,37 @@ export function initAnalytics(): void {
   });
 }
 
+/**
+ * One capture per contract event, each under a literal name, so the set of event definitions
+ * is fixed in source. The mapped type fails the build when an event in `Events` has no entry.
+ */
+const CAPTURES: { [E in keyof Events]: (ph: PostHog, props: Events[E]) => void } = {
+  room_created: (ph, props) => ph.capture('room_created', props),
+  room_joined: (ph, props) => ph.capture('room_joined', props),
+  join_failed: (ph, props) => ph.capture('join_failed', props),
+  mode_changed: (ph, props) => ph.capture('mode_changed', props),
+  player_ready: (ph, props) => ph.capture('player_ready', props),
+  round_started: (ph, props) => ph.capture('round_started', props),
+  restriction_dealt: (ph, props) => ph.capture('restriction_dealt', props),
+  brief_acknowledged: (ph, props) => ph.capture('brief_acknowledged', props),
+  play_began: (ph, props) => ph.capture('play_began', props),
+  shape_placed: (ph, props) => ph.capture('shape_placed', props),
+  hold_started: (ph, props) => ph.capture('hold_started', props),
+  hold_released: (ph, props) => ph.capture('hold_released', props),
+  attempt_resolved: (ph, props) => ph.capture('attempt_resolved', props),
+  round_won: (ph, props) => ph.capture('round_won', props),
+  new_round: (ph, props) => ph.capture('new_round', props),
+  round_abandoned: (ph, props) => ph.capture('round_abandoned', props),
+  room_left: (ph, props) => ph.capture('room_left', props),
+  host_claimed: (ph, props) => ph.capture('host_claimed', props),
+  presence_reasserted: (ph, props) => ph.capture('presence_reasserted', props),
+};
+
 export function track<E extends keyof Events>(event: E, props: Events[E]): void {
-  withClient((ph) => ph.capture(event, props));
+  // a name outside the contract (only reachable through a cast) is dropped, never sent
+  if (!Object.hasOwn(CAPTURES, event)) return;
+  const send = CAPTURES[event];
+  withClient((ph) => send(ph, props));
 }
 
 /** The anonymous Firebase uid is the identity: stable per browser, never a name. */

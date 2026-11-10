@@ -39,6 +39,6 @@
   "private": true,
   "dependencies": {
     "firebase": "^12.19.0",
-    "posthog-js": "^1.446.0"
+    "posthog-js": "^1.447.6"
   }
 }
